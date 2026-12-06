@@ -235,11 +235,12 @@ static void svg_source_render(void *opaque, gs_effect_t *effect)
 
     gs_effect_set_texture(image, data->texture);
 
-    while (gs_effect_loop(effect, "Draw"))
-        gs_draw_sprite(data->texture, 0, data->width, data->height);
+    // OBS passes the active default effect to video_render(). Do not start
+    // another gs_effect_loop() here; draw directly like OBS's native image source.
+    gs_draw_sprite(data->texture, 0, data->width, data->height);
 
     if (data->render_calls <= 5)
-        blog(LOG_INFO, "[obs-svg-image] Render #%llu completed",
+        blog(LOG_INFO, "[obs-svg-image] Render #%llu: gs_draw_sprite completed",
              static_cast<unsigned long long>(data->render_calls));
 }
 
