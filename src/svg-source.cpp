@@ -1,1 +1,178 @@
-// Native OBS SVG source implementation will be added in the next milestone.
+#include "svg-source.hpp"
+
+#include <graphics/graphics.h>
+#include <lunasvg.h>
+
+#include <cstdint>
+#include <memory>
+#include <string>
+
+struct SvgSource {
+    obs_source_t *source = nullptr;
+    gs_texture_t *texture = nullptr;
+    uint32_t width = 0;
+    uint32_t height = 0;
+    std::string file;
+};
+
+static const char *svg_source_get_name(void *)
+{
+    return "SVG Image";
+}
+
+static void svg_source_release_texture(SvgSource *data)
+{
+    if (!data || !data->texture)
+        return;
+
+    obs_enter_graphics();
+    gs_texture_destroy(data->texture);
+    obs_leave_graphics();
+
+    data->texture = nullptr;
+    data->width = 0;
+    data->height = 0;
+}
+
+static void svg_source_load(SvgSource *data, const char *file)
+{
+    if (!data)
+        return;
+
+    svg_source_release_texture(data);
+    data->file = file ? file : "";
+
+    if (data->file.empty())
+        return;
+
+    std::unique_ptr<lunasvg::Document> document =
+        lunasvg::Document::loadFromFile(data->file);
+
+    if (!document) {
+        blog(LOG_WARNING, "[obs-svg-image] Could not load SVG: %s",
+             data->file.c_str());
+        return;
+    }
+
+    const double doc_width = document->width();
+    const double doc_height = document->height();
+
+    if (doc_width <= 0.0 || doc_height <= 0.0 ||
+        doc_width > 16384.0 || doc_height > 16384.0) {
+        blog(LOG_WARNING, "[obs-svg-image] Invalid SVG dimensions: %s",
+             data->file.c_str());
+        return;
+    }
+
+    lunasvg::Bitmap bitmap = document->renderToBitmap(
+        static_cast<uint32_t>(doc_width),
+        static_cast<uint32_t>(doc_height));
+
+    if (!bitmap.valid() || !bitmap.data())
+        return;
+
+    data->width = bitmap.width();
+    data->height = bitmap.height();
+
+    obs_enter_graphics();
+    data->texture = gs_texture_create(
+        data->width, data->height, GS_BGRA, 1,
+        const_cast<const uint8_t **>(
+            reinterpret_cast<uint8_t *const *>(&bitmap.data())),
+        GS_TEXTURE_NONE);
+    obs_leave_graphics();
+
+    if (!data->texture) {
+        data->width = 0;
+        data->height = 0;
+        blog(LOG_WARNING, "[obs-svg-image] Could not create SVG texture: %s",
+             data->file.c_str());
+    }
+}
+
+static void *svg_source_create(obs_data_t *settings, obs_source_t *source)
+{
+    auto *data = new SvgSource;
+    data->source = source;
+    svg_source_load(data, obs_data_get_string(settings, "file"));
+    return data;
+}
+
+static void svg_source_destroy(void *opaque)
+{
+    auto *data = static_cast<SvgSource *>(opaque);
+    if (!data)
+        return;
+
+    svg_source_release_texture(data);
+    delete data;
+}
+
+static void svg_source_update(void *opaque, obs_data_t *settings)
+{
+    auto *data = static_cast<SvgSource *>(opaque);
+    if (!data)
+        return;
+
+    const char *file = obs_data_get_string(settings, "file");
+    if (data->file != (file ? file : ""))
+        svg_source_load(data, file);
+}
+
+static uint32_t svg_source_get_width(void *opaque)
+{
+    const auto *data = static_cast<const SvgSource *>(opaque);
+    return data ? data->width : 0;
+}
+
+static uint32_t svg_source_get_height(void *opaque)
+{
+    const auto *data = static_cast<const SvgSource *>(opaque);
+    return data ? data->height : 0;
+}
+
+static void svg_source_render(void *opaque, gs_effect_t *effect)
+{
+    auto *data = static_cast<SvgSource *>(opaque);
+    if (!data || !data->texture || !effect)
+        return;
+
+    gs_eparam_t *image = gs_effect_get_param_by_name(effect, "image");
+    if (!image)
+        return;
+
+    gs_effect_set_texture(image, data->texture);
+
+    while (gs_effect_loop(effect, "Draw"))
+        gs_draw_sprite(data->texture, 0, data->width, data->height);
+}
+
+static obs_properties_t *svg_source_properties(void *)
+{
+    obs_properties_t *props = obs_properties_create();
+    obs_properties_add_path(props, "file", "SVG File",
+                            OBS_PATH_FILE,
+                            "SVG files (*.svg);;All files (*.*)", nullptr);
+    return props;
+}
+
+static void svg_source_defaults(obs_data_t *settings)
+{
+    obs_data_set_default_string(settings, "file", "");
+}
+
+struct obs_source_info svg_source_info = {
+    .id = "obs_svg_image_source",
+    .type = OBS_SOURCE_TYPE_INPUT,
+    .output_flags = OBS_SOURCE_VIDEO,
+    .get_name = svg_source_get_name,
+    .create = svg_source_create,
+    .destroy = svg_source_destroy,
+    .get_width = svg_source_get_width,
+    .get_height = svg_source_get_height,
+    .get_defaults = svg_source_defaults,
+    .get_properties = svg_source_properties,
+    .update = svg_source_update,
+    .video_render = svg_source_render,
+    .icon_type = OBS_ICON_TYPE_IMAGE,
+};
