@@ -24,7 +24,7 @@ jobs:
 
       - name: Restore OBS 28 source checkout
         id: obs-source-cache
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: obs-sdk
           key: obs28-source-28.1.2-windows-2022-v1
@@ -38,9 +38,18 @@ jobs:
           path: obs-sdk
           submodules: recursive
 
+      # Save immediately after checkout. A later compile/download failure must
+      # not discard this expensive source + submodule download.
+      - name: Save OBS source checkout cache
+        if: steps.obs-source-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: obs-sdk
+          key: obs28-source-28.1.2-windows-2022-v1
+
       - name: Restore OBS SDK build and Windows dependencies
         id: obs-sdk-cache
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: |
             obs-sdk/build64
@@ -60,9 +69,20 @@ jobs:
           ./CI/build-windows.ps1 -BuildArch x64 -BuildConfiguration Release
           cmake --install build64 --config Release
 
+      # Persist the completed SDK as soon as it exists, independently of
+      # later LunaSVG/configure/plugin steps.
+      - name: Save OBS SDK build cache
+        if: steps.obs-sdk-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            obs-sdk/build64
+            obs-build-dependencies
+          key: obs28-windows-2022-msvc-sdk-v1
+
       - name: Restore LunaSVG source cache
         id: lunasvg-cache
-        uses: actions/cache@v5
+        uses: actions/cache/restore@v5
         with:
           path: deps/lunasvg
           key: lunasvg-source-${{ env.LUNASVG_REF }}-v1
@@ -74,6 +94,13 @@ jobs:
           repository: sammycage/lunasvg
           ref: ${{ env.LUNASVG_REF }}
           path: deps/lunasvg
+
+      - name: Save LunaSVG source cache
+        if: steps.lunasvg-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v5
+        with:
+          path: deps/lunasvg
+          key: lunasvg-source-${{ env.LUNASVG_REF }}-v1
 
       - name: Configure plugin
         shell: pwsh
