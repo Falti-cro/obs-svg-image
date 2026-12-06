@@ -1,0 +1,104 @@
+name: Windows x64 build (OBS 28+)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: svg-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      PLUGIN_BUILD_VERSION: 0.1.${{ github.run_number }}.${{ github.run_attempt }}
+      # Pinned LunaSVG tag, cached independently from the OBS SDK.
+      LUNASVG_REF: 2.3.9
+    steps:
+      - name: Checkout plugin
+        uses: actions/checkout@v5
+
+      - name: Restore OBS 28 source checkout
+        id: obs-source-cache
+        uses: actions/cache@v5
+        with:
+          path: obs-sdk
+          key: obs28-source-28.1.2-windows-2022-v1
+
+      - name: Checkout OBS Studio 28.1.2
+        if: steps.obs-source-cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: obsproject/obs-studio
+          ref: 28.1.2
+          path: obs-sdk
+          submodules: recursive
+
+      - name: Restore OBS SDK build and Windows dependencies
+        id: obs-sdk-cache
+        uses: actions/cache@v5
+        with:
+          path: |
+            obs-sdk/build64
+            obs-build-dependencies
+          key: obs28-windows-2022-msvc-sdk-v1
+          restore-keys: |
+            obs28-windows-2022-msvc-sdk-
+
+      - name: Build OBS 28 SDK
+        if: steps.obs-sdk-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        working-directory: obs-sdk
+        run: |
+          $PSNativeCommandArgumentPassing = "Legacy"
+          $env:CFLAGS = "/wd5286 /wd5287"
+          $env:CXXFLAGS = "/wd5286 /wd5287"
+          ./CI/build-windows.ps1 -BuildArch x64 -BuildConfiguration Release
+          cmake --install build64 --config Release
+
+      - name: Restore LunaSVG source cache
+        id: lunasvg-cache
+        uses: actions/cache@v5
+        with:
+          path: deps/lunasvg
+          key: lunasvg-source-${{ env.LUNASVG_REF }}-v1
+
+      - name: Checkout pinned LunaSVG
+        if: steps.lunasvg-cache.outputs.cache-hit != 'true'
+        uses: actions/checkout@v5
+        with:
+          repository: sammycage/lunasvg
+          ref: ${{ env.LUNASVG_REF }}
+          path: deps/lunasvg
+
+      - name: Configure plugin
+        shell: pwsh
+        run: |
+          $sdk = Join-Path $pwd "obs-sdk"
+          $svg = Join-Path $pwd "deps/lunasvg"
+          cmake -S . -B build-plugin -A x64 -DOBS_SDK_ROOT="$sdk" -DLUNASVG_SOURCE_DIR="$svg" -DPLUGIN_BUILD_VERSION="${{ env.PLUGIN_BUILD_VERSION }}"
+
+      - name: Build plugin
+        run: cmake --build build-plugin --config Release
+
+      - name: Stage plugin package
+        shell: pwsh
+        run: |
+          $stage = Join-Path $pwd "stage"
+          cmake --install build-plugin --config Release --prefix $stage
+          $dll = Join-Path $stage "obs-plugins/64bit/obs-svg-image.dll"
+          if (!(Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
+          Get-ChildItem $stage -Recurse -File | ForEach-Object {
+            Write-Host ($_.FullName.Substring($stage.Length + 1))
+          }
+
+      - name: Upload plugin package
+        uses: actions/upload-artifact@v6
+        with:
+          name: OBS-SVG-Image-OBS28plus-windows-x64-${{ env.PLUGIN_BUILD_VERSION }}
+          path: stage/**
+          if-no-files-found: error
