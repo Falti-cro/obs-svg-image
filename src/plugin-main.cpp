@@ -23,5 +23,4 @@ bool obs_module_load(void)
 
 void obs_module_unload(void)
 {
-    blog(LOG_INFO, "[obs-svg-image] Module unloaded");
 }
