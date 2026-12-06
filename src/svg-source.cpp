@@ -74,11 +74,11 @@ static void svg_source_load(SvgSource *data, const char *file)
     data->width = bitmap.width();
     data->height = bitmap.height();
 
+    const uint8_t *pixels = bitmap.data();
+
     obs_enter_graphics();
     data->texture = gs_texture_create(
-        data->width, data->height, GS_BGRA, 1,
-        const_cast<const uint8_t **>(
-            reinterpret_cast<uint8_t *const *>(&bitmap.data())),
+        data->width, data->height, GS_BGRA, 1, &pixels,
         GS_TEXTURE_NONE);
     obs_leave_graphics();
 
