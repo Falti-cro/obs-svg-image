@@ -1,4 +1,5 @@
 #include <obs-module.h>
+#include "svg-source.hpp"
 
 OBS_DECLARE_MODULE()
 OBS_MODULE_USE_DEFAULT_LOCALE("obs-svg-image", "en-US")
@@ -14,6 +15,7 @@ MODULE_EXPORT const char *obs_module_description(void)
 
 bool obs_module_load(void)
 {
+    obs_register_source(&svg_source_info);
     blog(LOG_INFO, "[obs-svg-image] Module loaded (build %s)", PLUGIN_BUILD_VERSION);
     return true;
 }
