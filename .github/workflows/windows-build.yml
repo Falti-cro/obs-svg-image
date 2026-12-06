@@ -17,7 +17,7 @@ jobs:
     env:
       PLUGIN_BUILD_VERSION: 0.1.${{ github.run_number }}.${{ github.run_attempt }}
       # Pinned LunaSVG tag, cached independently from the OBS SDK.
-      LUNASVG_REF: 2.3.9
+      LUNASVG_REF: v2.3.9
     steps:
       - name: Checkout plugin
         uses: actions/checkout@v5
