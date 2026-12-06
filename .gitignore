@@ -1,0 +1,8 @@
+/build*/
+/obs-sdk/
+/obs-build-dependencies/
+/stage/
+/dist/
+*.user
+*.suo
+.vs/
