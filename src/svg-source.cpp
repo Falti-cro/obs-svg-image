@@ -79,7 +79,7 @@ static void svg_source_load(SvgSource *data, const char *file)
     obs_enter_graphics();
     data->texture = gs_texture_create(
         data->width, data->height, GS_BGRA, 1, &pixels,
-        GS_TEXTURE_NONE);
+        0);
     obs_leave_graphics();
 
     if (!data->texture) {
