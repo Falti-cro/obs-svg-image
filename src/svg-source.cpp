@@ -161,18 +161,21 @@ static void svg_source_defaults(obs_data_t *settings)
     obs_data_set_default_string(settings, "file", "");
 }
 
-struct obs_source_info svg_source_info = {
-    .id = "obs_svg_image_source",
-    .type = OBS_SOURCE_TYPE_INPUT,
-    .output_flags = OBS_SOURCE_VIDEO,
-    .get_name = svg_source_get_name,
-    .create = svg_source_create,
-    .destroy = svg_source_destroy,
-    .get_width = svg_source_get_width,
-    .get_height = svg_source_get_height,
-    .get_defaults = svg_source_defaults,
-    .get_properties = svg_source_properties,
-    .update = svg_source_update,
-    .video_render = svg_source_render,
-    .icon_type = OBS_ICON_TYPE_IMAGE,
-};
+struct obs_source_info svg_source_info = {};
+
+void svg_source_register()
+{
+    svg_source_info.id = "obs_svg_image_source";
+    svg_source_info.type = OBS_SOURCE_TYPE_INPUT;
+    svg_source_info.output_flags = OBS_SOURCE_VIDEO;
+    svg_source_info.get_name = svg_source_get_name;
+    svg_source_info.create = svg_source_create;
+    svg_source_info.destroy = svg_source_destroy;
+    svg_source_info.get_width = svg_source_get_width;
+    svg_source_info.get_height = svg_source_get_height;
+    svg_source_info.get_defaults = svg_source_defaults;
+    svg_source_info.get_properties = svg_source_properties;
+    svg_source_info.update = svg_source_update;
+    svg_source_info.video_render = svg_source_render;
+    svg_source_info.icon_type = OBS_ICON_TYPE_IMAGE;
+}
