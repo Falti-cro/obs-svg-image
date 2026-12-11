@@ -1,8 +1,8 @@
 {
-  "name": "obs-svg-image",
-  "displayName": "OBS SVG Image Source",
+  "name": "obs-svg-image-source",
+  "displayName": "SVG Image",
   "version": "0.2.0",
   "author": "Falti-cro",
-  "website": "https://github.com/Falti-cro/obs-svg-image",
+  "website": "https://github.com/Falti-cro/obs-svg-image-source",
   "email": ""
 }
