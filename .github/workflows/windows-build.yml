@@ -1,4 +1,4 @@
-name: SVG Image - Windows x64 (OBS 28.1.2)
+name: SVG Image Source - Windows x64 (OBS 28.1.2)
 
 on:
   push:
@@ -13,7 +13,7 @@ on:
         type: string
 
 concurrency:
-  group: svg-image-${{ github.ref }}
+  group: svg-image-source-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -139,8 +139,11 @@ jobs:
         run: |
           $stage = Join-Path $pwd "stage"
           cmake --install build-plugin --config Release --prefix $stage
-          $dll = Join-Path $stage "obs-plugins/64bit/obs-svg-image.dll"
+          $dll = Join-Path $stage "obs-plugins/64bit/obs-svg-image-source.dll"
           if (!(Test-Path $dll)) { throw "Plugin DLL not found: $dll" }
+          $zip = Join-Path $pwd "OBS-SVG-Image-Source-v${{ env.PLUGIN_BUILD_VERSION }}.zip"
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath $zip -Force
+          if (!(Test-Path $zip)) { throw "ZIP package not found: $zip" }
           Get-ChildItem $stage -Recurse -File | ForEach-Object {
             Write-Host ($_.FullName.Substring($stage.Length + 1))
           }
@@ -159,6 +162,13 @@ jobs:
           $setup = Join-Path $pwd "installer-output/SVG-Image-Setup-v${{ env.PLUGIN_BUILD_VERSION }}.exe"
           if (!(Test-Path $setup)) { throw "Installer not found: $setup" }
 
+      - name: Upload plugin ZIP
+        uses: actions/upload-artifact@v6
+        with:
+          name: OBS-SVG-Image-Source-v${{ env.PLUGIN_BUILD_VERSION }}
+          path: OBS-SVG-Image-Source-v${{ env.PLUGIN_BUILD_VERSION }}.zip
+          if-no-files-found: error
+
       - name: Upload setup.exe
         uses: actions/upload-artifact@v6
         with:
@@ -174,4 +184,6 @@ jobs:
           generate_release_notes: true
           tag_name: v${{ env.PLUGIN_BUILD_VERSION }}
           target_commitish: ${{ github.sha }}
-          files: installer-output/SVG-Image-Setup-v${{ env.PLUGIN_BUILD_VERSION }}.exe
+          files: |
+            OBS-SVG-Image-Source-v${{ env.PLUGIN_BUILD_VERSION }}.zip
+            installer-output/SVG-Image-Setup-v${{ env.PLUGIN_BUILD_VERSION }}.exe

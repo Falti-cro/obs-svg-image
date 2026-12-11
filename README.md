@@ -20,13 +20,14 @@ This is an SVG file source, not a browser source. It does not require HTML, Java
 
 Download the latest installer from [GitHub Releases](https://github.com/Falti-cro/obs-svg-image-source/releases):
 
+**OBS-SVG-Image-Source-vX.Y.Z.zip**  
 **SVG-Image-Setup-vX.Y.Z.exe**
 
 Close OBS Studio before installing, then restart OBS.
 
 ## Build
 
-The project uses CMake, C++17, the OBS Studio plugin API and LunaSVG. GitHub Actions builds the Windows x64 installer. Tagged versions (vX.Y.Z) are published as GitHub Releases.
+The project uses CMake, C++17, the OBS Studio plugin API and LunaSVG. GitHub Actions builds the Windows x64 plugin ZIP package and setup installer. Tagged versions (vX.Y.Z) are published as GitHub Releases.
 
 ## License
 
