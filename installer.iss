@@ -1,12 +1,12 @@
-#define MyAppName "OBS SVG Image"
-#ifndef MyAppVersion
-  #define MyAppVersion "0.1.0"
+#define MyAppName "SVG Image"
+#ifndef PluginVersion
+  #define PluginVersion "0.2.0"
 #endif
 
 [Setup]
 AppId={{A7E9B8C2-6D41-4F35-9C72-1B8D5E0A3F64}
 AppName={#MyAppName}
-AppVersion={#MyAppVersion}
+AppVersion={#PluginVersion}
 AppPublisher=Falti-cro
 AppPublisherURL=https://github.com/Falti-cro/obs-svg-image
 DefaultDirName={code:GetOBSDir}
@@ -19,16 +19,13 @@ ArchitecturesInstallIn64BitMode=x64
 WizardStyle=modern
 Uninstallable=yes
 OutputDir=installer-output
-OutputBaseFilename=setup
+OutputBaseFilename=SVG-Image-Setup-v{#PluginVersion}
 Compression=lzma2
 SolidCompression=yes
 SetupLogging=yes
 
 [Files]
 Source: "stage\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-
-[UninstallDelete]
-Type: files; Name: "{app}\obs-plugins\64bit\obs-svg-image.dll"
 
 [Code]
 function IsOBSInstallDir(const Dir: string): Boolean;
