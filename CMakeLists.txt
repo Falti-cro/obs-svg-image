@@ -5,7 +5,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-set(PLUGIN_BUILD_VERSION "0.1.0-dev" CACHE STRING "Unique plugin build version")
+set(PLUGIN_BUILD_VERSION "0.2.0-dev" CACHE STRING "Unique plugin build version")
 set(OBS_SDK_ROOT "" CACHE PATH "OBS Studio source checkout / SDK root")
 set(LUNASVG_SOURCE_DIR "" CACHE PATH "Cached LunaSVG source checkout")
 
