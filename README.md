@@ -5,11 +5,11 @@ A native OBS Studio image source for loading SVG files.
 ## What it does
 
 - Loads an SVG file from disk.
-- Renders the SVG as an OBS video source.
+- Renders the SVG directly in OBS.
 - Preserves transparency from the SVG.
 - Uses the SVG's rendered dimensions as the source dimensions.
 
-This is an SVG file source, not a browser source. It does not provide HTML, JavaScript or WebView rendering.
+This is an SVG file source, not a browser source. It does not require HTML, JavaScript or WebView rendering.
 
 ## Requirements
 
