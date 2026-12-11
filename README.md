@@ -1,25 +1,33 @@
-# OBS SVG Image Source
+# SVG Image
 
-Native OBS image source for standalone SVG files. The source appears in OBS as **SVG Image**.
+A native OBS Studio image source for loading SVG files.
 
-## Scope
+## What it does
 
-- Local, self-contained .svg files only
-- Native OBS source with standard OBS transforms (position, scale, crop, rotation)
-- Transparent SVG rendering
-- No browser/WebView, external resources, or embedded raster assets in this version
-- Windows x64; OBS Studio 28.1.2 is the CI build baseline
+- Loads an SVG file from disk.
+- Renders the SVG as an OBS video source.
+- Preserves transparency from the SVG.
+- Uses the SVG's rendered dimensions as the source dimensions.
+
+This is an SVG file source, not a browser source. It does not provide HTML, JavaScript or WebView rendering.
+
+## Requirements
+
+- OBS Studio 28.1.2 or newer
+- Windows x64
 
 ## Installation
 
-Open the [GitHub Releases](https://github.com/Falti-cro/obs-svg-image/releases) page and download the latest **SVG-Image-Setup-vX.Y.Z.exe** installer. Close OBS Studio, run the installer, and restart OBS Studio.
+Download the latest installer from [GitHub Releases](https://github.com/Falti-cro/obs-svg-image-source/releases):
 
-## Build and versioning
+**SVG-Image-Setup-vX.Y.Z.exe**
 
-C++17, CMake, OBS SDK/API, and LunaSVG. GitHub Actions caches the OBS 28.1.2 source checkout, the prepared OBS SDK/build dependencies, and LunaSVG separately. Every development build uploads a versioned installer artifact. Tagged versions (vX.Y.Z) are published as GitHub Releases with the installer attached.
+Close OBS Studio before installing, then restart OBS.
 
-Development builds use 0.2.0-dev; official releases use an explicit semantic version independent of the Actions run number.
+## Build
+
+The project uses CMake, C++17, the OBS Studio plugin API and LunaSVG. GitHub Actions builds the Windows x64 installer. Tagged versions (vX.Y.Z) are published as GitHub Releases.
 
 ## License
 
-GPL-2.0-or-later. LunaSVG remains separately licensed under its upstream license.
+The plugin is distributed under the license in this repository. LunaSVG is a separate upstream dependency; see its license for its terms.
