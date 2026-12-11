@@ -1,4 +1,4 @@
-# OBS SVG Image
+# OBS SVG Image Source
 
 Native OBS image source for standalone SVG files.
 
